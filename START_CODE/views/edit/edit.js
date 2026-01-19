@@ -1,5 +1,5 @@
-// Data
-export let questionsEditList = [
+// Default questions
+const defaultQuestions = [
   {
     title: "What does HTML stand for?",
     choiceA: "Hi Thierry More Laught",
@@ -25,6 +25,23 @@ export let questionsEditList = [
     correct: "C",
   },
 ];
+
+// Load questions from localStorage or use defaults
+function loadQuestions() {
+  const saved = localStorage.getItem('questionsEditList');
+  return saved ? JSON.parse(saved) : defaultQuestions;
+}
+
+// Save questions to localStorage
+function saveQuestions() {
+  localStorage.setItem('questionsEditList', JSON.stringify(questionsEditList));
+}
+
+// Initialize data
+let questionsEditList = loadQuestions();
+
+// Export for other files (though play.js doesn't need it anymore)
+export { questionsEditList };
 
 let editingIndex = null;
 
@@ -56,7 +73,7 @@ function createQuestionCard(question, index) {
   iEdit.src = "/START_CODE/asset/edit.svg";
   iDelete.src = "/START_CODE/asset/delete.svg";
 
-  // Add event listeners - using index instead of id
+  // Add event listeners - using index
   iEdit.addEventListener("click", () => openEditModal(index));
   iDelete.addEventListener("click", () => deleteQuestion(index));
 
@@ -139,6 +156,7 @@ function saveQuestion() {
     questionsEditList.push(questionData);
   }
 
+  saveQuestions(); // Save to localStorage
   renderQuestionEdit();
   closeModal();
 }
@@ -150,6 +168,7 @@ function deleteQuestion(index) {
   if (confirm(confirmMessage)) {
     // Remove from array using splice
     questionsEditList.splice(index, 1);
+    saveQuestions(); // Save to localStorage
     // Re-render the list
     renderQuestionEdit();
   }

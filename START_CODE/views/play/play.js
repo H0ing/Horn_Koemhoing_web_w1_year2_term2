@@ -1,5 +1,37 @@
-// import the data from the file edit.js
-import { questionsEditList } from "../edit/edit.js";
+// Load questions from localStorage
+function loadQuestions() {
+  const saved = localStorage.getItem('questionsEditList');
+  if (saved) {
+    return JSON.parse(saved);
+  }
+  // Fallback to default questions if nothing saved
+  return [
+    {
+      title: "What does HTML stand for?",
+      choiceA: "Hi Thierry More Laught",
+      choiceB: "How To move Left",
+      choiceC: "Ho Theary Missed the Laundry !",
+      choiceD: "Hypertext Markup Language",
+      correct: "D",
+    },
+    {
+      title: "What does CSS stand for?",
+      choiceA: "Cisco and Super Start",
+      choiceB: "Ci So Sa",
+      choiceC: "Cascading Style Sheets",
+      choiceD: "I don't know !",
+      correct: "C",
+    },
+    {
+      title: "What does JS stand for?",
+      choiceA: "Junior stars",
+      choiceB: "Justing Star",
+      choiceC: "Javascript",
+      choiceD: "RonanScript",
+      correct: "C",
+    },
+  ];
+}
 
 // DOMS ELEMENTS  ---------------------------------------------------------
 const dom_quiz = document.querySelector("#quiz");
@@ -13,29 +45,24 @@ const dom_start = document.querySelector("#start");
 const dom_progress = document.querySelector("#progress");
 const dom_done = document.querySelector("#done");
 
-dom_start.addEventListener("click", onStart);
-
 // DATA  ---------------------------------------------------------
-let questions = questionsEditList;
+let questions = loadQuestions(); // Load from localStorage
 let runningQuestionIndex = 0;
 let score = 0;
 
-// add event listener for 4 choice
-dom_choiceA.addEventListener("click", () => onPlayerSubmit("A"));
-dom_choiceB.addEventListener("click", () => onPlayerSubmit("B"));
-dom_choiceC.addEventListener("click", () => onPlayerSubmit("C"));
-dom_choiceD.addEventListener("click", () => onPlayerSubmit("D"));
+// Check if there are questions
+if (questions.length === 0) {
+  alert("No questions available! Please add questions in the Edit page.");
+  window.location.href = "/START_CODE/views/edit/edit.html";
+}
 
 // FUNCTIONS ---------------------------------------------------------
-
 // Hide a given element
 function hide(element) {
-  // TODO
   element.style.display = "none";
 }
 
 function show(element) {
-  // TODO
   element.style.display = "block";
 }
 
@@ -44,13 +71,11 @@ function onStart() {
   show(dom_quiz);
   // Render the current question
   renderQuestion();
-  // Display the quiz view,
 }
 
 function renderQuestion() {
   // Render the current question on the quiz view
   let q = questions[runningQuestionIndex];
-
   dom_question.innerText = q.title;
   dom_choiceA.innerText = q.choiceA;
   dom_choiceB.innerText = q.choiceB;
@@ -58,20 +83,19 @@ function renderQuestion() {
   dom_choiceD.innerText = q.choiceD;
 
   show(dom_progress);
-  dom_done.style.width = `${Math.round(((runningQuestionIndex + 1) / questions.length) * 100)}%`;
+  dom_done.style.width = `${Math.round(
+    ((runningQuestionIndex + 1) / questions.length) * 100
+  )}%`;
 }
 
 function onPlayerSubmit(answer) {
   // Update the score, display the next question or the score view
   let q = questions[runningQuestionIndex];
-
   // check correct answer
   if (answer === q.correct) {
     score++;
   }
-
   runningQuestionIndex++;
-
   // next question or show score
   if (runningQuestionIndex < questions.length) {
     renderQuestion();
@@ -82,18 +106,19 @@ function onPlayerSubmit(answer) {
     show(dom_score);
     setTimeout(() => {
       window.location.href = "/START_CODE/index.html";
-    }, 2000);
+    }, 3000);
   }
 }
 
 function renderScore() {
-  // dom_score.innerHTML = '';
+  dom_score.innerHTML = ""; // Clear previous score
   // calculate the amount of question percent answered by the user
   const scorePercent = Math.round((score / questions.length) * 100);
 
   // choose the image based on the scorePerCent
   const img = document.createElement("img");
   const print = document.createElement("h5");
+  
   if (scorePercent > 80) {
     img.src = "../../asset/emoji_5.svg";
   } else if (scorePercent > 60 && scorePercent <= 80) {
@@ -105,12 +130,20 @@ function renderScore() {
   } else {
     img.src = "../../asset/emoji_1.svg";
   }
-  print.innerText = `Score: ${scorePercent} %`;
+  
+  print.innerText = `Score: ${scorePercent}%`;
   dom_score.appendChild(img);
   dom_score.appendChild(print);
 }
 
-// FUNCTIONS ---------------------------------------------------------
+// Event Listeners ---------------------------------------------------------
+dom_start.addEventListener("click", onStart);
+dom_choiceA.addEventListener("click", () => onPlayerSubmit("A"));
+dom_choiceB.addEventListener("click", () => onPlayerSubmit("B"));
+dom_choiceC.addEventListener("click", () => onPlayerSubmit("C"));
+dom_choiceD.addEventListener("click", () => onPlayerSubmit("D"));
+
+// Initial display ---------------------------------------------------------
 show(dom_start);
 hide(dom_quiz);
 hide(dom_score);
